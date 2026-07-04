@@ -1,5 +1,5 @@
-"""
-LEVERAGE Service — End-to-End Integration Tests
+﻿"""
+LEVERAGE Service ΓÇö End-to-End Integration Tests
 
 Test Tenant: Oakwood Law Firm
 Admin User: Attorney John
@@ -74,7 +74,7 @@ def client_with_db():
                 "rule_fl_sol",
                 {
                     "authority_level": "primary_state_sol",
-                    "statute": "Florida Stat. § 95.11(3)(a)",
+                    "statute": "Florida Stat. ┬º 95.11(3)(a)",
                     "sol_years": 4,
                     "rule_text": "Actions other than for recovery of real property...",
                     "source_url": "http://www.leg.state.fl.us/statutes/",
@@ -107,7 +107,7 @@ def client_with_sol_mock():
         if params and params.get("state") == "FL":
             result.fetchone.return_value = ({
                 "authority_level": "primary_state_sol",
-                "statute": "Florida Stat. § 95.11(3)(a)",
+                "statute": "Florida Stat. ┬º 95.11(3)(a)",
                 "sol_days": 1460,  # 4 years
                 "sol_years": 4,
                 "rule_text": "Actions other than for recovery of real property...",
@@ -117,7 +117,7 @@ def client_with_sol_mock():
         elif params and params.get("state") == "CA":
             result.fetchone.return_value = ({
                 "authority_level": "primary_state_sol",
-                "statute": "Cal. Code Civ. Proc. § 335.1",
+                "statute": "Cal. Code Civ. Proc. ┬º 335.1",
                 "sol_days": 730,  # 2 years
                 "sol_years": 2,
                 "rule_text": "Within two years...",
@@ -156,7 +156,7 @@ def client_with_billing_mock():
                 "rule_fl_sol",
                 {
                     "authority_level": "primary_state_sol",
-                    "statute": "Florida Stat. § 95.11(3)(a)",
+                    "statute": "Florida Stat. ┬º 95.11(3)(a)",
                     "sol_days": 1460,  # 4 years
                     "sol_years": 4,
                     "_rule_id": "rule_fl_sol",
@@ -233,7 +233,7 @@ class TestGroupATools:
         assert deadline["days_remaining"] > 1000
         assert deadline["urgency"] in ("OK", "WARNING", "CRITICAL", "OVERDUE")
         
-        print(f"✅ SOL Deadline: {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
+        print(f"Γ£à SOL Deadline: {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
     
     def test_sol_deadline_california_auto_accident(self, client_with_sol_mock):
         """
@@ -261,7 +261,7 @@ class TestGroupATools:
         assert deadline["days_remaining"] > 500
         assert deadline["urgency"] == "OK"
         
-        print(f"✅ CA SOL Deadline: {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
+        print(f"Γ£à CA SOL Deadline: {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
     
     def test_sol_deadline_critical_warning(self, client_with_sol_mock):
         """
@@ -289,7 +289,7 @@ class TestGroupATools:
         assert deadline["days_remaining"] < 100
         assert deadline["urgency"] in ("WARNING", "CRITICAL")
         
-        print(f"✅ SOL Warning: {deadline['days_remaining']} days remaining - URGENT")
+        print(f"Γ£à SOL Warning: {deadline['days_remaining']} days remaining - URGENT")
     
     # -------------------------------------------------------------------------
     # EEOC Deadline Calculator
@@ -319,7 +319,7 @@ class TestGroupATools:
         assert deadline["days_remaining"] > 150
         assert deadline["eeoc_days"] == 300
         
-        print(f"✅ EEOC Deadline (NY): {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
+        print(f"Γ£à EEOC Deadline (NY): {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
     
     def test_eeoc_deadline_non_deferral_state(self, client):
         """
@@ -345,7 +345,7 @@ class TestGroupATools:
         assert deadline["days_remaining"] > 50
         assert deadline["eeoc_days"] == 180
         
-        print(f"✅ EEOC Deadline (AL): {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
+        print(f"Γ£à EEOC Deadline (AL): {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
     
     # -------------------------------------------------------------------------
     # Right-to-Sue Deadline
@@ -373,7 +373,7 @@ class TestGroupATools:
         # 90 days - 30 days = 60 days remaining
         assert deadline["days_remaining"] == 60
         
-        print(f"✅ Right-to-Sue Deadline: {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
+        print(f"Γ£à Right-to-Sue Deadline: {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
     
     # -------------------------------------------------------------------------
     # Demand Letter Deadline
@@ -407,7 +407,7 @@ class TestGroupATools:
         
         # Demand letter best practice: send when < 180 days until SOL
         # This tests the deadline calculation logic
-        print(f"✅ Demand Letter Planning: SOL is {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
+        print(f"Γ£à Demand Letter Planning: SOL is {deadline['deadline_date']} ({deadline['days_remaining']} days remaining)")
 
 
 # =============================================================================
@@ -481,7 +481,7 @@ class TestGroupBMoney:
         assert data["breakdown"]["total_lost_income"] == 10000
         assert data["gross_damages"] == 225500
         
-        print(f"✅ Damages Calculated: Gross ${data['gross_damages']:,.0f}")
+        print(f"Γ£à Damages Calculated: Gross ${data['gross_damages']:,.0f}")
         print(f"   Settlement Range: ${data['settlement_range_low']:,.0f} - ${data['settlement_range_high']:,.0f}")
     
     def test_damages_calculator_high_multiplier_warning(self, client):
@@ -521,7 +521,7 @@ class TestGroupBMoney:
         assert len(data["breakdown"]["notes"]) > 0
         assert any("high" in note.lower() for note in data["breakdown"]["notes"])
         
-        print(f"✅ High Multiplier Warning: {data['breakdown']['notes']}")
+        print(f"Γ£à High Multiplier Warning: {data['breakdown']['notes']}")
     
     # -------------------------------------------------------------------------
     # Disbursement Calculator
@@ -571,7 +571,7 @@ class TestGroupBMoney:
         assert abs(data["attorney_fee"] - 24997.5) < 10
         assert data["net_to_client"] is not None
         
-        print(f"✅ Disbursement Calculated:")
+        print(f"Γ£à Disbursement Calculated:")
         print(f"   Total Costs: ${data['total_disbursements']:,.0f}")
         print(f"   Attorney Fee: ${data['attorney_fee']:,.0f}")
         print(f"   Net to Client: ${data['net_to_client']:,.0f}")
@@ -603,7 +603,7 @@ class TestGroupBMoney:
         assert data["gross_settlement"] is None
         assert data["net_to_client"] is None
         
-        print(f"✅ Break-Even Analysis: Minimum ${data['minimum_settlement_to_break_even']:,.0f} to cover costs")
+        print(f"Γ£à Break-Even Analysis: Minimum ${data['minimum_settlement_to_break_even']:,.0f} to cover costs")
 
 
 # =============================================================================
@@ -612,7 +612,7 @@ class TestGroupBMoney:
 
 class TestCaseLifecycle:
     """
-    Case Lifecycle: Open → Compliance → Settle → History
+    Case Lifecycle: Open ΓåÆ Compliance ΓåÆ Settle ΓåÆ History
     
     These are the core LEVERAGE workflows that require billing integration.
     """
@@ -624,7 +624,7 @@ class TestCaseLifecycle:
     def test_open_case_first_client_welcome_bonus(self, client_with_billing_mock):
         """
         USE CASE: Attorney John at Oakwood Law Firm is opening his FIRST case.
-        Welcome bonus is deprecated in v1 (no credit system) — verify case opens successfully.
+        Welcome bonus is deprecated in v1 (no credit system) ΓÇö verify case opens successfully.
         """
         client, db = client_with_billing_mock
             
@@ -776,7 +776,7 @@ class TestCaseLifecycle:
         assert data["statute_check"]["status"] == "safe"
         assert data["demand_letter_check"]["status"] == "complete"
         
-        print(f"✅ Compliance Run: SOL {data['statute_check']['status']}, Demand {data['demand_letter_check']['status']}")
+        print(f"Γ£à Compliance Run: SOL {data['statute_check']['status']}, Demand {data['demand_letter_check']['status']}")
     
     def test_run_compliance_critical_sol(self, client_with_billing_mock):
         """
@@ -821,7 +821,7 @@ class TestCaseLifecycle:
         flag_names = [f["flag"] for f in data["flags"]]
         assert any("STATUTE" in name for name in flag_names)
         
-        print(f"✅ Critical SOL Detected: {data['statute_check']['status']}")
+        print(f"Γ£à Critical SOL Detected: {data['statute_check']['status']}")
         print(f"   Flags: {flag_names}")
     
     # -------------------------------------------------------------------------
@@ -864,7 +864,7 @@ class TestCaseLifecycle:
         assert data["total_runs"] == 3
         assert len(data["history"]) == 3
         
-        print(f"✅ History Retrieved: {data['total_runs']} validation runs")
+        print(f"Γ£à History Retrieved: {data['total_runs']} validation runs")
     
     # -------------------------------------------------------------------------
     # Settlement
@@ -873,7 +873,7 @@ class TestCaseLifecycle:
     def test_record_settlement_triggers_reward(self, client_with_billing_mock):
         """
         USE CASE: Attorney John settles a case.
-        Reward credits are deprecated in v1 — settlement is recorded successfully.
+        Reward credits are deprecated in v1 ΓÇö settlement is recorded successfully.
         """
         client, db = client_with_billing_mock
             
@@ -939,7 +939,7 @@ class TestRewards:
         assert data["success"] is True
         assert data["credits_granted"] == 11
         
-        print(f"✅ Welcome Bonus: {data['credits_granted']} credits granted")
+        print(f"Γ£à Welcome Bonus: {data['credits_granted']} credits granted")
     
     def test_settlement_reward_trigger(self, client):
         """
@@ -965,7 +965,7 @@ class TestRewards:
         assert data["success"] is True
         assert data["credits_granted"] == 1
         
-        print(f"✅ Settlement Reward: {data['credits_granted']} credit granted")
+        print(f"Γ£à Settlement Reward: {data['credits_granted']} credit granted")
     
     def test_rewards_fail_open(self, client):
         """
@@ -992,7 +992,7 @@ class TestRewards:
         assert data["success"] is True
         assert data["billing_available"] is False
         
-        print(f"✅ Fail-Open: Succeeded despite billing unavailability")
+        print(f"Γ£à Fail-Open: Succeeded despite billing unavailability")
 
 
 # =============================================================================
@@ -1092,7 +1092,7 @@ class TestReportGenerator:
             if result["category"] != current_category:
                 current_category = result["category"]
                 print(f"\n{current_category}:")
-            print(f"  ✅ {result['service']}: {result['status']}")
+            print(f"  Γ£à {result['service']}: {result['status']}")
         
         print("\n" + "=" * 70)
         print("TOTAL: {} services checked".format(len(report["results"])))

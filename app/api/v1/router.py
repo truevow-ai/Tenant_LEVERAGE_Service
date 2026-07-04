@@ -20,7 +20,6 @@ from app.api.v1.endpoints import (
     admin_analytics,
     tenant_draft,
     deadlines,
-    # leverage_rewards,  # DISABLED v1: reward/credit system removed from pricing strategy
     leverage_economics,
     leverage_case,
     notifications,
@@ -35,7 +34,6 @@ api_router = APIRouter()
 api_router.include_router(validation_rules.router)
 api_router.include_router(validation.router)  # Server-side validation endpoints
 api_router.include_router(deadlines.router)   # Standalone deadline calculators
-# api_router.include_router(leverage_rewards.router)    # DISABLED v1: reward/credit system removed
 api_router.include_router(leverage_economics.router)  # LEVERAGE Group B: damages + disbursement
 api_router.include_router(leverage_case.router)       # LEVERAGE case lifecycle (open/status/compliance/settle)
 api_router.include_router(notifications.router)     # LEVERAGE notifications (SOL urgency, settlement nudge)

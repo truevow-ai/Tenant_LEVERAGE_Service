@@ -13,6 +13,7 @@ import logging
 from app.core.config import get_settings, validate_zero_knowledge_compliance
 from app.core.database import check_db_connection, engine
 from app.core.security_middleware import SecurityMiddleware
+from app.shared.sentry_init import init_sentry
 from app.api.v1.router import api_router
 from app.services.service_registry_client import ServiceRegistryClient, HeartbeatTask
 from app.services.service_config import (
@@ -153,7 +154,6 @@ app = FastAPI(
     - ✅ Compliance intelligence signals (demand readiness, flags)
     - ✅ PI damages worksheet calculator
     - ✅ Case disbursement / net-to-client projection
-    - ✅ Reward credit system (welcome bonus, settlement rewards)
     
     ## Compliance
     
@@ -172,7 +172,7 @@ app = FastAPI(
     ## Integration
     
     - **MDM:** Receives case lifecycle events (case_id, tenant_id)
-    - **Billing Service:** $79/case open, reward credits
+    - **Billing Service:** Tier-aware case metering (SOLO/GROWTH/TEAM)
     - **SETTLE Service:** Settlement data for intelligence network
     """,
     version="1.0.0",
@@ -181,6 +181,9 @@ app = FastAPI(
     openapi_url="/openapi.json",
     lifespan=lifespan,
 )
+
+# Initialize Sentry error tracking
+init_sentry(app)
 
 
 # ============================================================================

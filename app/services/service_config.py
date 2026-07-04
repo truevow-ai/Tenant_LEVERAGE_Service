@@ -41,12 +41,6 @@ LEVERAGE_SERVICE_CONFIG = ServiceConfig(
         {"path": "/api/v1/leverage/case/{case_id}/events",   "method": "GET",  "description": "Timeline / activity feed for a case"},
         {"path": "/api/v1/leverage/case/{case_id}/detail",   "method": "GET",  "description": "Combined case detail (status + compliance + economics)"},
         {"path": "/api/v1/leverage/analytics",               "method": "GET",  "description": "Tenant-level LEVERAGE analytics dashboard"},
-        # ── LEVERAGE — rewards (DISABLED v1: no credit system) ──────────
-        # {"path": "/api/v1/leverage/onboard",           "method": "POST", "description": "Grant 11-credit welcome bonus on first retained client"},
-        # {"path": "/api/v1/leverage/settlement-reward", "method": "POST", "description": "Grant 1 settlement reward credit"},
-        # {"path": "/api/v1/leverage/rewards/balance",   "method": "GET",  "description": "Active reward credit count"},
-        # {"path": "/api/v1/leverage/rewards/ledger",    "method": "GET",  "description": "Full reward transaction history"},
-        # {"path": "/api/v1/leverage/rewards/summary",   "method": "GET",  "description": "Enriched reward balance with breakdown + expiration"},
         # ── LEVERAGE — Group B calculators + persistence ──────────────────────
         {"path": "/api/v1/leverage/damages",                          "method": "POST", "description": "PI damages worksheet calculator (stateless)"},
         {"path": "/api/v1/leverage/disbursement",                     "method": "POST", "description": "Case disbursement + net-to-client projection (stateless)"},
@@ -92,13 +86,11 @@ LEVERAGE_SERVICE_CONFIG = ServiceConfig(
         "leverage_billing_gate",
         "leverage_compliance_intelligence",
         "leverage_sol_validation",
-        "leverage_reward_ledger",
         "leverage_damages_calculator",
         "leverage_disbursement_calculator",
         "leverage_case_persistence",
         "leverage_event_store",
         # LEVERAGE portal display
-        "leverage_reward_ledger_display",
         "leverage_damages_persistence",
         "leverage_disbursement_persistence",
         "leverage_case_list",
@@ -226,32 +218,6 @@ LEVERAGE_MODULES = [
         ],
         "events_consumed": [
             {"event": "mdm.case_retained", "description": "Triggers case open billing when attorney retains client"},
-        ],
-    },
-    {
-        "module_name": "leverage_rewards",  # DISABLED v1: no credit system
-        "module_version": "1.1.0",
-        "description": (
-            "LEVERAGE reward credit triggers and ledger display. "
-            "Welcome bonus (11 credits) on first retained client; "
-            "settlement bonus (1 credit) per settled case. "
-            "Ledger and summary endpoints for Customer Portal display. "
-            "Fail-open — billing service unavailability never blocks the attorney."
-        ),
-        "endpoints": [
-            {"path": "/api/v1/leverage/onboard",           "method": "POST"},
-            {"path": "/api/v1/leverage/settlement-reward", "method": "POST"},
-            {"path": "/api/v1/leverage/rewards/balance",   "method": "GET"},
-            {"path": "/api/v1/leverage/rewards/ledger",    "method": "GET"},
-            {"path": "/api/v1/leverage/rewards/summary",   "method": "GET"},
-        ],
-        "events_published": [
-            {"event": "leverage.welcome_bonus_granted",    "description": "Fired when 11-credit welcome bonus is granted"},
-            {"event": "leverage.settlement_reward_granted", "description": "Fired when 1-credit settlement reward is granted"},
-        ],
-        "events_consumed": [
-            {"event": "mdm.first_client_retained", "description": "Triggers welcome bonus for new attorney"},
-            {"event": "leverage.settlement_recorded", "description": "Triggers settlement reward credit"},
         ],
     },
     {

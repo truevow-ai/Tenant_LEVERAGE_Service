@@ -1,4 +1,5 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# LEVERAGE — .gitignore
+# All directory patterns are anchored with leading / to prevent source-leak
 
 # dependencies
 /node_modules
@@ -15,7 +16,7 @@
 .pytest_cache/
 /coverage
 .coverage
-htmlcov/
+/htmlcov
 .tox/
 .hypothesis/
 
@@ -36,17 +37,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# Environment Variables or Secrets or local env files (can opt-in for committing if needed)
+# Environment Variables or Secrets
 .env*.local
 .env.local
 .env
 .env*
 !.env.example
 
-# Virtual Environment
-venv/
-env/
-ENV/
+# Virtual Environment (anchored to root)
+/venv/
+/env/
+/ENV/
 .venv
 
 # vercel
@@ -56,7 +57,7 @@ ENV/
 *.tsbuildinfo
 next-env.d.ts
 
-# clerk configuration (can include secrets)
+# clerk configuration
 /.clerk/
 
 # Python
@@ -65,33 +66,26 @@ __pycache__/
 *$py.class
 *.so
 .Python
-venv/
-env/
-ENV/
-.venv
-services/crm-api/venv/
-services/crm-api/env/
-dist/
-downloads/
-build/
-develop-eggs/
+/dist/
+/downloads/
+/develop-eggs/
 *.egg-info/
 *.egg
-eggs/
+/eggs/
 .eggs/
 .installed.cfg
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
+/lib/
+/lib64/
+/parts/
+/sdist/
+/var/
+/wheels/
 
 # pyenv
 .python-version
 
 # Temporary files
-tmp/
+/tmp/
 *.tmp
 *.bak
 *.swp
@@ -99,15 +93,12 @@ tmp/
 .cache/
 
 # Node
-node_modules/
-.next/
-dist/
-out/
+/.next/
+/dist/
+/out/
 
 # Logs
-*.log
-logs/
-"@ | Out-File -Encoding utf8 .gitignore
+/logs/
 
 # Alembic
 alembic/versions/*.pyc
@@ -155,14 +146,8 @@ data/session_queue/
 
 # Documentation builds
 docs/_build/
-site/
-
-#ignoring garbage folders
-node_modules/
-.next/
-logs/
-*.log
+/site/
 
 # Project Specific
-accounting_db_backup/
+/accounting_db_backup/
 migrations/versions/*.pyc

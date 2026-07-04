@@ -455,11 +455,6 @@ class ComplianceRequest(BaseModel):
                     "Allowed: medical_summary, injury_description, liability_statement, "
                     "witness_statement, police_report, medical_records, lost_income_docs"
     )
-    consume_reward: bool = Field(
-        False,
-        description="Deprecated — kept for backward compatibility. No longer consumed."
-    )
-
     class Config:
         json_schema_extra = {
             "example": {
@@ -474,7 +469,6 @@ class ComplianceRequest(BaseModel):
                     "litigation_stage": "pre_suit",
                 },
                 "demand_letter_items": ["medical_summary", "injury_description"],
-                "consume_reward": False,
             }
         }
 
@@ -504,7 +498,6 @@ class ComplianceResponse(BaseModel):
     statute_check:       StatuteCheck
     demand_letter_check: DemandLetterCheck
     flags:               List[ComplianceFlag]
-    reward_consumed:     bool  = False   # Deprecated — always False in v1
     billing_available:   bool
     validation_engine_version: str
     disclaimer:          str
@@ -747,17 +740,12 @@ async def run_compliance(
     No document upload required. Operates entirely on structured signals.
     This is the Compliance Intelligence section of the case file view.
 
-    If `consume_reward=True` it is ignored in v1 (no credit system).
     Fail-open: billing errors never block the compliance output.
     Results are persisted to leverage.leverage_validation_results.
     """
     billing = get_billing_service()
     billing_available = True
-    reward_consumed = False
     case_id_str = str(case_id)
-
-    # consume_reward is deprecated — no credit system in v1
-    # All compliance runs are included in the subscription tier
 
     # Run deterministic checks (always succeeds — no billing dependency)
     statute_check, sol_rule = _compute_statute_check(request.signals, db)
@@ -898,7 +886,6 @@ async def run_compliance(
             "statute_status": statute_check.status,
             "demand_status": demand_check.status,
             "flag_count": len(flags),
-            "reward_consumed": reward_consumed,
         })
 
     except Exception as exc:
@@ -909,8 +896,8 @@ async def run_compliance(
         )
 
     logger.info(
-        "leverage/case/compliance: ran for tenant %s case %s — %d flags (reward_consumed=%s)",
-        request.tenant_id, case_id_str, len(flags), reward_consumed,
+        "leverage/case/compliance: ran for tenant %s case %s — %d flags",
+        request.tenant_id, case_id_str, len(flags),
     )
 
     return ComplianceResponse(
@@ -919,7 +906,6 @@ async def run_compliance(
         statute_check=statute_check,
         demand_letter_check=demand_check,
         flags=flags,
-        reward_consumed=reward_consumed,
         billing_available=billing_available,
         validation_engine_version=VALIDATION_ENGINE_VERSION,
         disclaimer=(
@@ -985,7 +971,6 @@ class SettlementRecordResponse(BaseModel):
     success:             bool
     case_id:             str
     tenant_id:           str
-    reward_granted:      bool  = False   # Deprecated - always False in v1 (no credit system)
     council_prompt:      bool      # True = show council contribution prompt
     billing_available:   bool
     recap:               Optional[NegotiationRecap]
@@ -1108,7 +1093,6 @@ async def record_settlement(
                 "insurer":            request.insurer,
                 "litigation_stage":   request.litigation_stage.value if request.litigation_stage else None,
                 "council_prompt":     council_prompt,
-                "reward_granted":     False,  # Deprecated — no credit system in v1
                 "negotiation_rounds": request.negotiation_rounds,
                 **settlement_detail_data,
             }),
@@ -1132,7 +1116,6 @@ async def record_settlement(
         success=True,
         case_id=case_id_str,
         tenant_id=request.tenant_id,
-        reward_granted=False,  # Deprecated — no credit system in v1
         council_prompt=council_prompt,
         billing_available=billing_available,
         recap=recap,
@@ -1489,7 +1472,6 @@ class CaseDetailResponse(BaseModel):
     insurer: Optional[str] = None
     # From billing status
     leverage_unlocked: bool = False
-    active_reward_credits: int = 0
     settle_unlocked: bool = False
     # Latest compliance
     latest_compliance_status: Optional[str] = None
@@ -1605,13 +1587,7 @@ async def get_case_detail(
             flags_data = json.loads(compliance[2]) if isinstance(compliance[2], str) else compliance[2]
             flags_count = len(flags_data) if isinstance(flags_data, list) else 0
 
-        # Reward balance
-        active_credits = 0
-        try:
-            billing = get_billing_service()
-            active_credits = await billing.get_active_reward_count(tenant_id)
-        except Exception:
-            pass
+        # Reward balance — removed (billing service is canonical source)
 
         return CaseDetailResponse(
             case_id=case_id_str,
@@ -1622,7 +1598,6 @@ async def get_case_detail(
             litigation_stage=profile[3],
             insurer=profile[4],
             leverage_unlocked=True,
-            active_reward_credits=active_credits,
             settle_unlocked=False,  # Would need SETTLE service integration
             latest_compliance_status=compliance[0] if compliance else None,
             latest_compliance_days_remaining=compliance[1] if compliance else None,
@@ -1660,11 +1635,6 @@ class TenantAnalyticsResponse(BaseModel):
     total_compliance_runs: int = 0
     avg_compliance_flags_per_case: float = 0.0
     compliance_health_score: float = 0.0
-    # Reward credits
-    total_credits_granted: int = 0
-    total_credits_used: int = 0
-    total_credits_expired: int = 0
-    active_credits: int = 0
     # Economics
     total_damages_calculated: float = 0.0
     average_case_value: float = 0.0
@@ -1692,7 +1662,6 @@ async def get_tenant_analytics(
     Aggregates from:
     - leverage_case_profiles (case counts by stage)
     - leverage_validation_results (compliance runs, flags)
-    - leverage_reward_ledger (credit breakdown)
     - leverage_damages_worksheets (case values)
     - leverage_case_deadlines (upcoming critical deadlines)
     """
@@ -1739,40 +1708,6 @@ async def get_tenant_analytics(
         # Compliance health score: 100 - (avg_flags * 10), clamped to 0-100
         compliance_health_score = max(0.0, min(100.0, 100.0 - (avg_flags * 10)))
 
-        # Reward credits
-        reward_rows = db.execute(text("""
-            SELECT status, COALESCE(SUM(credits), 0) as total
-            FROM leverage.leverage_reward_ledger
-            WHERE tenant_id = :tid
-            GROUP BY status
-        """), {"tid": tenant_id}).fetchall()
-
-        total_granted = 0
-        total_used = 0
-        total_expired = 0
-        active_credits = 0
-
-        for row in reward_rows:
-            s, c = row[0], int(row[1] or 0)
-            if s == "active":
-                active_credits = c
-                total_granted += c
-            elif s == "used":
-                total_used += c
-                total_granted += c
-            elif s == "expired":
-                total_expired = c
-                total_granted += c
-
-        # Also count consumed entries
-        consumed_row = db.execute(text("""
-            SELECT COALESCE(SUM(ABS(credits)), 0)
-            FROM leverage.leverage_reward_ledger
-            WHERE tenant_id = :tid AND source = 'consumed'
-        """), {"tid": tenant_id}).fetchone()
-        if consumed_row and consumed_row[0]:
-            total_used = max(total_used, int(consumed_row[0]))
-
         # Economics - total damages calculated
         damages_row = db.execute(text("""
             SELECT COALESCE(SUM((result_json->>'gross_damages')::numeric), 0),
@@ -1812,10 +1747,6 @@ async def get_tenant_analytics(
         total_compliance_runs=total_compliance_runs,
         avg_compliance_flags_per_case=round(avg_flags, 1),
         compliance_health_score=round(compliance_health_score, 1),
-        total_credits_granted=total_granted,
-        total_credits_used=total_used,
-        total_credits_expired=total_expired,
-        active_credits=active_credits,
         total_damages_calculated=round(total_damages_calculated, 2),
         average_case_value=average_case_value,
         upcoming_critical_deadlines=upcoming_critical,

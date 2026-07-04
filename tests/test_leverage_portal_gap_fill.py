@@ -374,5 +374,5 @@ class TestServiceConfig:
         from app.services.service_config import LEVERAGE_MODULES
 
         for mod in LEVERAGE_MODULES:
-            if mod["module_name"] in ("leverage_case_lifecycle", "leverage_rewards", "leverage_economics"):
+            if mod["module_name"] in ("leverage_case_lifecycle", "leverage_economics"):
                 assert mod["module_version"] == "1.1.0", f"{mod['module_name']} not bumped to 1.1.0"
