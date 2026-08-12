@@ -1,4 +1,4 @@
-# TrueVow_Tenant_LEVERAGE_Service — Agent Rules
+# TrueVow_Tenant_LEVERAGE_Service â€” Agent Rules
 
 # Agent Onboarding Preamble
 # Drop this into any service's AGENTS.md to wire it into the ecosystem.
@@ -10,32 +10,32 @@
 
 **Format for all writebacks:** "<service>: <specific action taken> | <result/outcome> | <what you learned> | <next step or blocker>"
 
-### Start of Session — Activate Service
+### Start of Session â€” Activate Service
 ```
 python ../TrueVow_Shared_Orchestration/orchestrator.py sync-memory
 python ../TrueVow_Shared_Orchestration/orchestrator.py scan-services
 python ../TrueVow_Shared_Orchestration/orchestrator.py agent-checkin start "LEVERAGE: <specific task> | resuming from <previous state> | goal: <what success looks like>"
 ```
 
-### During Work — Log Learnings
+### During Work â€” Log Learnings
 ```
 python ../TrueVow_Shared_Orchestration/memory.py remember <category> "<title>" "<content>" --importance N
 ```
 Categories: architecture, pattern, decision, dependency, convention, bug, context, todo, relationship
 Importance: 10 = critical blocker, 8 = important decision, 5 = observation
 
-### End of Session — Writeback Results
+### End of Session â€” Writeback Results
 ```
 python ../TrueVow_Shared_Orchestration/orchestrator.py agent-checkin done "LEVERAGE: <what was accomplished> | outcome: <result> | learned: <key insight> | next: <what remains>" --status DONE
 python ../TrueVow_Shared_Orchestration/orchestrator.py push-memory
 ```
 
-### If Blocked — Alert Immediately
+### If Blocked â€” Alert Immediately
 ```
 python ../TrueVow_Shared_Orchestration/orchestrator.py agent-checkin blocked "LEVERAGE: <specific blocker> | attempted: <what you tried> | need: <what will unblock>"
 ```
 
-### Before Any Work — Route the Task
+### Before Any Work â€” Route the Task
 ```
 python ../TrueVow_Shared_Orchestration/orchestrator.py dispatch "<user's request>"
 ```
